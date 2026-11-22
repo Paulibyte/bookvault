@@ -63,6 +63,10 @@
           <div class="field"><label>Reason shown to buyer</label><input type="text" name="note" placeholder="e.g. amount not received yet"></div>
           <button class="btn danger block">Reject</button>
         </form>
+        <% if (o.status === 'rejected' || o.status === 'cancelled') { %>
+        <form method="post" action="/admin/orders/<%= o.id %>/delete" data-confirm="Permanently delete order <%= o.reference %> and its receipt? This cannot be undone.">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block" style="color:var(--red)">🗑 Delete this order</button></form>
+        <% } %>
         <% if (o.method === 'opay') { %><form method="post" action="/admin/orders/<%= o.id %>/verify-opay"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block">Re-check with OPay</button></form><% } %>
       <% } %>
     </div>

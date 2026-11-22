@@ -7,6 +7,10 @@
   <a class="chip <%= status === t[0] ? 'on' : '' %>" href="/admin/orders<%= t[0] ? '?status=' + t[0] : '' %>"><%= t[1] %></a>
   <% }) %>
 </div>
+<% if (status === 'rejected' && orders.length) { %>
+<form method="post" action="/admin/orders/delete-rejected" style="margin-bottom:1rem" data-confirm="Permanently delete ALL <%= orders.length %> rejected orders and their receipts? This cannot be undone.">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger">🗑 Delete all rejected orders</button></form>
+<% } %>
 <div class="card">
 <% if (!orders.length) { %><div class="empty">No orders found.</div><% } else { %>
 <div class="table-wrap"><table>
@@ -25,6 +29,9 @@
       <form method="post" action="/admin/orders/<%= o.id %>/confirm" class="inline" data-confirm="Confirm you received <%= naira(o.total_kobo) %> from <%= o.bank_sender_name %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="/admin/orders?status=<%= status %>"><button class="btn sm green">Confirm</button></form>
     <% } %>
     <a class="btn sm ghost" href="/admin/orders/<%= o.id %>">Open</a>
+    <% if (o.status === 'rejected' || o.status === 'cancelled') { %>
+      <form method="post" action="/admin/orders/<%= o.id %>/delete" class="inline" data-confirm="Permanently delete order <%= o.reference %>? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="/admin/orders?status=<%= status %>"><button class="btn sm danger" title="Delete order">🗑</button></form>
+    <% } %>
   </td>
 </tr>
 <% }) %>

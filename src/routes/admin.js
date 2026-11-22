@@ -280,6 +280,39 @@ router.post('/orders/:id/reject', (req, res) => {
   res.redirect(req.body.back || '/admin/orders');
 });
 
+// Delete rejected (or cancelled) orders. Paid orders can never be deleted.
+const DELETABLE = ['rejected', 'cancelled'];
+function deleteOrders(rows) {
+  const tx = db.transaction(() => {
+    for (const o of rows) {
+      db.prepare('DELETE FROM shipments WHERE order_id = ?').run(o.id);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(o.id);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(o.id);
+    }
+  });
+  tx();
+  for (const o of rows) if (o.bank_proof_file) fs.promises.unlink(path.join(DIRS.proofs, o.bank_proof_file)).catch(() => {});
+}
+
+router.post('/orders/:id/delete', (req, res) => {
+  const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(Number(req.params.id));
+  if (!o) return res.redirect('/admin/orders');
+  if (!DELETABLE.includes(o.status)) {
+    flash(req, 'error', 'Only rejected or cancelled orders can be deleted.');
+    return res.redirect(`/admin/orders/${o.id}`);
+  }
+  deleteOrders([o]);
+  flash(req, 'success', `Order ${o.reference} deleted.`);
+  res.redirect(req.body.back && !req.body.back.includes(`/admin/orders/${o.id}`) ? req.body.back : '/admin/orders?status=rejected');
+});
+
+router.post('/orders/delete-rejected', (req, res) => {
+  const rows = db.prepare("SELECT * FROM orders WHERE status = 'rejected'").all();
+  deleteOrders(rows);
+  flash(req, 'success', rows.length ? `${rows.length} rejected order${rows.length === 1 ? '' : 's'} deleted.` : 'There were no rejected orders to delete.');
+  res.redirect('/admin/orders');
+});
+
 router.post('/orders/:id/verify-opay', async (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(Number(req.params.id));
   try {
