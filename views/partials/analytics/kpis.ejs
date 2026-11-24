@@ -1,0 +1,16 @@
+<% const chg = k.change; %>
+<div class="kpis">
+  <div class="card kpi hl"><div class="k"><%= full ? 'Gross book sales' : 'Gross sales of my titles' %></div><div class="v"><%= naira(k.gross) %></div>
+    <div class="small" style="color:#aab3cc"><% if (chg === null) { %>no sales in previous period<% } else { %><span style="color:<%= chg >= 0 ? '#7ee2a8' : '#ff9b8f' %>"><%= chg >= 0 ? '▲' : '▼' %> <%= Math.abs(chg) %>%</span> vs previous period<% } %></div></div>
+  <% if (full) { %>
+  <div class="card kpi"><div class="k">Store share</div><div class="v"><%= naira(k.store_share) %></div><div class="small muted">own titles + commission</div></div>
+  <div class="card kpi"><div class="k">Author royalties</div><div class="v"><%= naira(k.royalties) %></div></div>
+  <% } else { %>
+  <div class="card kpi"><div class="k">My royalties</div><div class="v"><%= naira(k.royalties) %></div><div class="small muted">store commission <%= naira(k.store_share) %></div></div>
+  <% } %>
+  <div class="card kpi"><div class="k">Copies sold</div><div class="v"><%= k.units %></div><div class="small muted"><%= k.titles %> title<%= k.titles === 1 ? '' : 's' %></div></div>
+  <div class="card kpi"><div class="k">Paying buyers</div><div class="v"><%= k.buyers %></div><div class="small muted"><%= k.orders %> order<%= k.orders === 1 ? '' : 's' %></div></div>
+  <div class="card kpi"><div class="k">Avg. price paid</div><div class="v"><%= naira(k.avg_price) %></div></div>
+  <% if (k.delivery) { %><div class="card kpi"><div class="k">Delivery fees</div><div class="v"><%= naira(k.delivery) %></div><div class="small muted"><%= full ? 'printed-book parcels' : 'paid to you for shipping' %></div></div><% } %>
+  <% if (full && k.bank_confirm_hours != null) { %><div class="card kpi"><div class="k">Bank transfer confirm time</div><div class="v"><%= k.bank_confirm_hours < 1 ? Math.round(k.bank_confirm_hours * 60) + ' min' : k.bank_confirm_hours + ' h' %></div><div class="small muted">order → confirmed, average</div></div><% } %>
+</div>

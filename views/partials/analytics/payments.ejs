@@ -1,0 +1,22 @@
+<% const CHL = { opay: 'OPay', bank: 'Bank transfer', manual: 'Cash (admin)', free: 'Free' }; %>
+<div class="card" style="margin-top:1.25rem">
+  <div class="spread"><h2 style="margin:0"><%= locals.paymentsTitle || 'Payments' %></h2><span class="small muted"><%= payments.length %><%= locals.paymentsLimited && payments.length >= 25 ? ' most recent' : '' %> payment<%= payments.length === 1 ? '' : 's' %><%= locals.paymentsLimited ? ' · export CSV for all' : '' %></span></div>
+  <% if (!payments.length) { %><p class="muted" style="margin:.8rem 0 0">No payments in this period.</p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Paid</th><th>Buyer</th><% if (!locals.oneBook) { %><th>Title</th><% } %><th>Method</th><th>Order</th>
+      <th class="num">Paid</th><th class="num"><%= full ? 'Royalty' : 'My royalty' %></th><% if (full) { %><th class="num">Store</th><% } %><th class="num">Downloads</th></tr></thead>
+    <tbody><% payments.forEach(function(r){ %>
+      <tr>
+        <td class="small" style="white-space:nowrap"><%= r.paid_at.slice(0, 10) %><div class="muted"><%= r.paid_at.slice(11, 16) %> UTC</div></td>
+        <td><strong><%= full ? r.full_name : r.full_name.split(' ')[0] + ' ' + ((r.full_name.split(' ')[1] || '').charAt(0) ? (r.full_name.split(' ')[1] || '').charAt(0) + '.' : '') %></strong>
+          <div class="small muted"><%= full ? [r.email, r.phone].filter(Boolean).join(' · ') : '' %><%= r.ship_state ? (full ? ' · ' : '') + '📦 ' + (r.ship_city ? r.ship_city + ', ' : '') + r.ship_state : '' %></div></td>
+        <% if (!locals.oneBook) { %><td class="small"><%= r.title %></td><% } %>
+        <td class="small"><%= CHL[r.channel] || r.channel %><% if (full && r.channel === 'bank' && r.bank_sender_name) { %><div class="muted">from <%= r.bank_sender_name %></div><% } %></td>
+        <td class="mono small"><% if (full) { %><a href="/admin/orders/<%= r.order_id %>"><%= r.reference %></a><% } else { %><%= r.reference %><% } %></td>
+        <td class="num"><strong><%= naira(r.price_kobo) %></strong></td>
+        <td class="num"><%= r.author_earning_kobo ? naira(r.author_earning_kobo) : '—' %><% if (r.commission_pct != null) { %><div class="small muted"><%= 100 - r.commission_pct %>%</div><% } %></td>
+        <% if (full) { %><td class="num"><%= naira(r.store_share) %></td><% } %>
+        <td class="num small"><%= r.format === 'print' ? '—' : r.download_count %></td>
+      </tr>
+    <% }) %></tbody></table></div><% } %>
+</div>

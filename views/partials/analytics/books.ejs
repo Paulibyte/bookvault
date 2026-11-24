@@ -1,0 +1,22 @@
+<div class="card" style="margin-top:1.25rem">
+  <div class="spread"><h2 style="margin:0">Payments by title</h2><span class="small muted">Click a title for its full payment history</span></div>
+  <% if (!books.length) { %><p class="muted" style="margin:.8rem 0 0">No paid sales in this period.</p><% } else { const gsum = books.reduce(function(s, b){ return s + b.gross; }, 0) || 1; %>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Title</th><th class="num">Copies</th><th class="num">Buyers</th><th class="num">Gross</th><th>Share of sales</th>
+      <% if (full) { %><th class="num">Store share</th><th class="num">Royalties</th><% } else { %><th class="num">My royalties</th><% } %>
+      <th class="num">OPay</th><th class="num">Bank</th><th>Rating</th><th>Last sale</th></tr></thead>
+    <tbody><% books.forEach(function(b){ %>
+      <tr>
+        <td style="width:44px"><%- include('../thumb', { p: b }) %></td>
+        <td><a href="<%= bookBase %>/<%= b.id %>?<%= qs %>" style="font-weight:650"><%= b.title %></a>
+          <div class="small muted"><%= b.format === 'print' ? '📦 Printed' : b.kind === 'software' ? '💻 Software' : '📄 ' + b.file_type.toUpperCase() %><%= full ? ' · ' + (b.pen_name || 'Store') : '' %></div></td>
+        <td class="num"><strong><%= b.units %></strong></td><td class="num"><%= b.buyers %></td>
+        <td class="num"><strong><%= naira(b.gross) %></strong></td>
+        <td style="min-width:110px"><div class="an-bar"><span style="width:<%= (b.gross / gsum * 100).toFixed(1) %>%"></span></div><span class="small muted"><%= Math.round(b.gross / gsum * 100) %>%</span></td>
+        <% if (full) { %><td class="num"><%= naira(b.store_share) %></td><td class="num"><%= b.royalties ? naira(b.royalties) : '—' %></td><% } else { %><td class="num"><strong><%= naira(b.royalties) %></strong></td><% } %>
+        <td class="num small"><%= b.via_opay ? naira(b.via_opay) : '—' %></td><td class="num small"><%= b.via_bank ? naira(b.via_bank) : '—' %></td>
+        <td><%- b.rating_count ? include('../stars', { r: b.rating_avg, n: b.rating_count }) : '<span class="muted small">—</span>' %></td>
+        <td class="small"><%= (b.last_sale || '').slice(0, 10) %></td>
+      </tr>
+    <% }) %></tbody></table></div><% } %>
+</div>

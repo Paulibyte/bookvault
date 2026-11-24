@@ -293,3 +293,23 @@ legend { font-family: var(--serif); font-weight: 600; font-size: 1.08rem; paddin
 .stock-out { color: var(--red); font-weight: 700; }
 .rate-table input { width: 100%; padding: .45rem .5rem; }
 .rate-table td, .rate-table th { padding: .45rem .4rem; }
+
+/* ---------- v4: analytics ---------- */
+.an-filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .4rem; }
+.an-filters .chips { flex: 1 1 auto; }
+.an-custom input[type=date] { width: auto; padding: .4rem .5rem; font-size: .85rem; }
+.an-chart { width: 100%; height: auto; display: block; margin-top: .6rem; }
+.an-chart g:hover rect:first-of-type { fill: var(--blue); }
+.an-ax { font: 11px var(--sans); fill: var(--muted); }
+.legend-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+.an-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.an-stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); margin: .4rem 0 .8rem; }
+.an-stack span { display: block; height: 100%; }
+.an-mini td { padding: .4rem .3rem; font-size: .88rem; }
+.an-week { display: flex; gap: 8px; align-items: flex-end; height: 110px; }
+.an-week div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.an-week span { width: 100%; background: var(--ink); opacity: .75; border-radius: 4px 4px 0 0; }
+.an-week span.top { background: var(--accent); opacity: 1; }
+.an-week small { color: var(--muted); font-size: .7rem; }
+.an-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.an-bar span { display: block; height: 100%; background: var(--blue); }

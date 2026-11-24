@@ -1,0 +1,25 @@
+<% const CH = { opay: ['OPay (online)', '#005de1'], bank: ['Bank transfer', 'var(--ink)'], manual: ['Recorded by admin (cash)', 'var(--accent)'], free: ['Free', '#9aa3bd'] };
+   const mtotal = methods.reduce(function(s, m){ return s + m.units; }, 0) || 1;
+   const wmax = Math.max.apply(null, weekdays.map(function(w){ return w.units; })) || 1;
+   const dayTop = weekdays.slice().sort(function(a, b){ return b.units - a.units; })[0]; %>
+<div class="an-grid">
+  <div class="card">
+    <h3>How buyers paid</h3>
+    <% if (!methods.length) { %><p class="muted small">No payments in this period.</p><% } else { %>
+    <div class="an-stack"><% methods.forEach(function(m){ const c = CH[m.channel] || [m.channel, '#999']; %><span style="width:<%= (m.units / mtotal * 100).toFixed(2) %>%;background:<%= c[1] %>" title="<%= c[0] %>"></span><% }) %></div>
+    <table class="an-mini"><tbody><% methods.forEach(function(m){ const c = CH[m.channel] || [m.channel, '#999']; %>
+      <tr><td><span class="legend-sw" style="background:<%= c[1] %>"></span><%= c[0] %></td><td class="num"><%= Math.round(m.units / mtotal * 100) %>%</td><td class="num"><%= m.units %> cop<%= m.units === 1 ? 'y' : 'ies' %></td><td class="num"><strong><%= naira(m.gross) %></strong></td></tr>
+    <% }) %></tbody></table><% } %>
+  </div>
+  <div class="card">
+    <h3>Busiest days</h3>
+    <div class="an-week"><% weekdays.forEach(function(w){ %><div title="<%= w.units %> copies"><span style="height:<%= Math.max(3, Math.round(w.units / wmax * 100)) %>%" class="<%= dayTop && w.label === dayTop.label && w.units ? 'top' : '' %>"></span><small><%= w.label %></small></div><% }) %></div>
+    <p class="small muted" style="margin:.6rem 0 0"><%= dayTop && dayTop.units ? 'Most copies sell on ' + ({ Sun: 'Sundays', Mon: 'Mondays', Tue: 'Tuesdays', Wed: 'Wednesdays', Thu: 'Thursdays', Fri: 'Fridays', Sat: 'Saturdays' })[dayTop.label] + ' (Nigeria time).' : 'Not enough sales yet.' %></p>
+  </div>
+  <% if (states.length) { %>
+  <div class="card">
+    <h3>Printed copies by state</h3>
+    <table class="an-mini"><tbody><% states.forEach(function(st){ %><tr><td><%= st.state === 'FCT' ? 'Abuja (FCT)' : st.state %></td><td class="num"><%= st.units %></td><td class="num"><%= naira(st.gross) %></td></tr><% }) %></tbody></table>
+  </div>
+  <% } %>
+</div>

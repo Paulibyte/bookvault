@@ -1,0 +1,9 @@
+<%- include('_top') %>
+<%- include('../partials/analytics/filters') %>
+<%- include('../partials/analytics/kpis') %>
+<%- include('../partials/analytics/chart') %>
+<%- include('../partials/analytics/breakdown') %>
+<%- include('../partials/analytics/books', { bookBase: '/author/analytics/book' }) %>
+<%- include('../partials/analytics/payments', { paymentsTitle: 'Latest sales', paymentsLimited: true }) %>
+<p class="small muted" style="margin-top:1rem">For buyers' privacy you see first names and, for printed books, the delivery town. Full delivery details for orders you ship are under <a href="/author/shipments">To ship</a>.</p>
+<%- include('_bottom') %>

@@ -1,0 +1,17 @@
+<p class="small" style="margin:0 0 .6rem"><a href="<%= back %>?<%= qs %>">← All titles</a></p>
+<div class="card row" style="gap:1.2rem;margin-bottom:1rem;align-items:flex-start">
+  <div style="width:84px;flex:none"><%- include('../cover', { p: p, showBadge: false }) %></div>
+  <div class="grow">
+    <h1 style="margin:0 0 .3rem;font-size:1.5rem"><%= p.title %></h1>
+    <div class="small muted"><%= p.format === 'print' ? '📦 Printed book' : p.kind === 'software' ? '💻 Software' : '📄 ' + p.file_type.toUpperCase() %> · list price <%= naira(p.price_kobo) %><%= full ? ' · ' + (p.pen_name ? '✍️ ' + p.pen_name : 'Store title') : '' %><%= p.format === 'print' ? ' · ' + (p.stock || 0) + ' in stock' : '' %></div>
+    <div class="row" style="margin-top:.7rem;gap:1.4rem">
+      <div><div class="small muted">Lifetime copies</div><strong style="font-size:1.2rem"><%= lifetime.units %></strong></div>
+      <div><div class="small muted">Lifetime sales</div><strong style="font-size:1.2rem"><%= naira(lifetime.gross) %></strong></div>
+      <% if (lifetime.royalties) { %><div><div class="small muted"><%= full ? 'Lifetime royalties' : 'My lifetime royalties' %></div><strong style="font-size:1.2rem"><%= naira(lifetime.royalties) %></strong></div><% } %>
+      <div><div class="small muted">First sale</div><strong><%= lifetime.first_sale ? lifetime.first_sale.slice(0, 10) : '—' %></strong></div>
+      <% if (p.rating_count) { %><div><div class="small muted">Rating</div><%- include('../stars', { r: p.rating_avg, n: p.rating_count }) %></div><% } %>
+    </div>
+  </div>
+  <div class="row"><% if (p.status === 'published' && p.is_active) { %><a class="btn sm ghost" href="/book/<%= p.slug %>">View in store</a><% } %>
+    <a class="btn sm ghost" href="<%= full ? '/admin/products/' + p.id : '/author/books/' + p.id %>">Edit</a></div>
+</div>

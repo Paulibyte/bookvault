@@ -21,7 +21,7 @@
   <td class="mono"><%= o.reference %><div class="muted small"><%= o.created_at.slice(0,16) %></div></td>
   <td><%= o.full_name %><div class="muted small"><%= o.phone || o.email %></div></td>
   <td class="small" style="max-width:260px"><%= o.titles %></td>
-  <td><%= o.method === 'opay' ? 'OPay' : 'Bank' %><% if (o.bank_sender_name) { %><div class="muted small">from <%= o.bank_sender_name %></div><% } %></td>
+  <td><%= o.method === 'opay' ? 'OPay' : o.method === 'manual' ? 'Cash (admin)' : 'Bank' %><% if (o.bank_sender_name) { %><div class="muted small">from <%= o.bank_sender_name %></div><% } %></td>
   <td class="num"><%= naira(o.total_kobo) %></td>
   <td><span class="status <%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
   <td class="num" style="white-space:nowrap">

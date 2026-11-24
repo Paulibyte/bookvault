@@ -23,12 +23,12 @@
   </div>
 </div>
 <div class="card" style="margin-top:1.25rem">
-  <h2>Sales by title</h2>
+  <div class="spread"><h2 style="margin:0">Sales by title</h2><a class="small" href="/author/analytics">📈 Detailed analytics →</a></div>
   <% if (!books.length) { %><p class="muted">You haven't submitted any titles yet. <a href="/author/books/new">Submit your first title</a>.</p><% } else { %>
   <div class="table-wrap"><table>
     <thead><tr><th>Title</th><th>Status</th><th>Rating</th><th class="num">Price</th><th class="num">Sold</th><th class="num">Your earnings</th></tr></thead>
     <tbody><% books.forEach(function(b){ %>
-      <tr><td><strong><%= b.title %></strong></td><td><span class="badge <%= b.status %>"><%= b.status %></span></td>
+      <tr><td><a href="/author/analytics/book/<%= b.id %>"><strong><%= b.title %></strong></a></td><td><span class="badge <%= b.status %>"><%= b.status %></span></td>
       <td><%- b.rating_count ? include('../partials/stars', { r: b.rating_avg, n: b.rating_count }) : '<span class="muted small">—</span>' %></td>
       <td class="num"><%= naira(b.price_kobo) %></td><td class="num"><%= b.sold %></td><td class="num"><strong><%= naira(b.earned) %></strong></td></tr>
     <% }) %></tbody></table></div><% } %>

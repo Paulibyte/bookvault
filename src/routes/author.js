@@ -230,6 +230,46 @@ router.post('/books/:id', requireVerified, bookFields, async (req, res) => {
   } catch (e) { P.cleanupFiles(req); flash(req, 'error', e.message); res.redirect(`/author/books/${p.id}`); }
 });
 
+// ---------- Payment analytics (own titles only) ----------
+const A = require('../analytics');
+function qs(range) { return range.key === 'custom' ? `from=${range.from}&to=${range.toInclusive}` : `range=${range.key}`; }
+
+router.get('/analytics', requireVerified, (req, res) => {
+  const range = A.parseRange(req.query);
+  const opts = { range, authorId: req.author.id };
+  res.render('author/analytics', { title: 'Sales analytics', ...A.report(opts), payments: A.payments(opts, { limit: 25 }),
+    base: '/author/analytics', qs: qs(range), full: false, ranges: A.RANGES });
+});
+
+router.get('/analytics.csv', requireVerified, (req, res) => {
+  const range = A.parseRange(req.query);
+  const rows = A.payments({ range, authorId: req.author.id }, { limit: 100000 });
+  res.attachment(`my_sales_${range.from}_${range.toInclusive}.csv`).type('text/csv').send(A.paymentsCsv(rows, { full: false }));
+});
+
+function ownTitle(req) {
+  // Titles the author owns now, or has sales credited for
+  return db.prepare(`SELECT p.* FROM products p WHERE p.id = ? AND (p.author_id = ? OR EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id AND oi.author_id = ?))`)
+    .get(Number(req.params.id), req.author.id, req.author.id);
+}
+
+router.get('/analytics/book/:id', requireVerified, (req, res) => {
+  const p = ownTitle(req);
+  if (!p) return res.redirect('/author/analytics');
+  const range = A.parseRange(req.query);
+  const opts = { range, productId: p.id, authorId: req.author.id };
+  res.render('author/analytics-book', { title: `Analytics · ${p.title}`, p, ...A.report(opts), payments: A.payments(opts, { limit: 1000 }),
+    lifetime: A.lifetime(p.id, req.author.id), base: `/author/analytics/book/${p.id}`, back: '/author/analytics', qs: qs(range), full: false, ranges: A.RANGES });
+});
+
+router.get('/analytics/book/:id/export.csv', requireVerified, (req, res) => {
+  const p = ownTitle(req);
+  if (!p) return res.status(404).end();
+  const range = A.parseRange(req.query);
+  const rows = A.payments({ range, productId: p.id, authorId: req.author.id }, { limit: 100000 });
+  res.attachment(`${p.slug}_sales_${range.from}_${range.toInclusive}.csv`).type('text/csv').send(A.paymentsCsv(rows, { full: false }));
+});
+
 // ---------- Royalties ----------
 router.get('/payouts', requireVerified, (req, res) => {
   const payouts = db.prepare('SELECT * FROM payouts WHERE author_id = ? ORDER BY id DESC').all(req.author.id);

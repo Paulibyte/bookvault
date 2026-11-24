@@ -1,0 +1,24 @@
+<div class="an-filters">
+  <div class="chips">
+    <% Object.keys(ranges).forEach(function(k){ %><a class="chip <%= range.key === k ? 'on' : '' %>" href="<%= base %>?range=<%= k %><%= locals.authorId ? '&author=' + authorId : '' %>"><%= ranges[k].label %></a><% }) %>
+  </div>
+  <form method="get" action="<%= base %>" class="row an-custom">
+    <% if (locals.authorId) { %><input type="hidden" name="author" value="<%= authorId %>"><% } %>
+    <input type="date" name="from" value="<%= range.key === 'custom' ? range.from : '' %>" aria-label="From">
+    <span class="muted small">to</span>
+    <input type="date" name="to" value="<%= range.key === 'custom' ? range.toInclusive : '' %>" aria-label="To">
+    <button class="btn sm ghost">Apply</button>
+  </form>
+  <% if (locals.authors) { %>
+  <form method="get" action="<%= base %>" class="row">
+    <input type="hidden" name="<%= range.key === 'custom' ? 'from' : 'range' %>" value="<%= range.key === 'custom' ? range.from : range.key %>">
+    <% if (range.key === 'custom') { %><input type="hidden" name="to" value="<%= range.toInclusive %>"><% } %>
+    <select name="author" data-autosubmit aria-label="Filter by author" style="width:auto;padding:.45rem .7rem">
+      <option value="">All titles (store + authors)</option>
+      <% authors.forEach(function(a){ %><option value="<%= a.id %>" <%= authorId === a.id ? 'selected' : '' %>>✍️ <%= a.pen_name %></option><% }) %>
+    </select>
+  </form>
+  <% } %>
+  <a class="btn sm" href="<%= base.replace(/\/book\/(\d+)$/, '/book/$1/export') %>.csv?<%= qs %>">⬇ Export CSV</a>
+</div>
+<p class="small muted" style="margin:.2rem 0 1rem"><%= range.label %> · <%= range.from %> → <%= range.toInclusive %> · confirmed payments only</p>

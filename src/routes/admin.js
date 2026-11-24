@@ -351,7 +351,7 @@ router.post('/grant', (req, res) => {
   const p = db.prepare('SELECT * FROM products WHERE id = ?').get(Number(req.body.product_id));
   if (!u || !p) { flash(req, 'error', 'Choose a customer and a product.'); return res.redirect('/admin/users'); }
   const { makeReference } = require('../util');
-  const info = db.prepare("INSERT INTO orders (reference, user_id, total_kobo, method) VALUES (?, ?, ?, 'bank')").run(makeReference(), u.id, p.price_kobo);
+  const info = db.prepare("INSERT INTO orders (reference, user_id, total_kobo, method) VALUES (?, ?, ?, 'manual')").run(makeReference(), u.id, p.price_kobo);
   db.prepare('INSERT INTO order_items (order_id, product_id, price_kobo) VALUES (?, ?, ?)').run(info.lastInsertRowid, p.id, p.price_kobo);
   markPaid(info.lastInsertRowid, { note: (req.body.note || '').trim() || 'Granted by admin' });
   flash(req, 'success', `"${p.title}" added to ${u.full_name}'s library.`);
@@ -520,6 +520,42 @@ router.post('/payouts/:id/reject', (req, res) => {
   db.prepare("UPDATE payouts SET status = 'rejected', admin_note = ? WHERE id = ? AND status = 'requested'").run(note, Number(req.params.id));
   flash(req, 'info', 'Payout rejected — the amount returns to the author\'s balance.');
   res.redirect(req.body.back || '/admin/payouts');
+});
+
+// ---------- Payment analytics ----------
+const A = require('../analytics');
+function qs(range) { return range.key === 'custom' ? `from=${range.from}&to=${range.toInclusive}` : `range=${range.key}`; }
+
+router.get('/analytics', (req, res) => {
+  const range = A.parseRange(req.query);
+  const authorId = Number(req.query.author) || null;
+  const opts = { range, authorId };
+  const authors = db.prepare("SELECT id, pen_name FROM authors WHERE status IN ('verified','suspended') ORDER BY pen_name").all();
+  res.render('admin/analytics', { title: 'Payment analytics', ...A.report(opts), payments: A.payments(opts, { limit: 25 }),
+    authors, authorId, base: '/admin/analytics', qs: qs(range) + (authorId ? `&author=${authorId}` : ''), full: true, ranges: A.RANGES });
+});
+
+router.get('/analytics.csv', (req, res) => {
+  const range = A.parseRange(req.query);
+  const rows = A.payments({ range, authorId: Number(req.query.author) || null }, { limit: 100000 });
+  res.attachment(`payments_${range.from}_${range.toInclusive}.csv`).type('text/csv').send(A.paymentsCsv(rows, { full: true }));
+});
+
+router.get('/analytics/book/:id', (req, res) => {
+  const p = db.prepare('SELECT p.*, a.pen_name FROM products p LEFT JOIN authors a ON a.id = p.author_id WHERE p.id = ?').get(Number(req.params.id));
+  if (!p) return res.redirect('/admin/analytics');
+  const range = A.parseRange(req.query);
+  const opts = { range, productId: p.id };
+  res.render('admin/analytics-book', { title: `Analytics · ${p.title}`, p, ...A.report(opts), payments: A.payments(opts, { limit: 1000 }),
+    lifetime: A.lifetime(p.id), base: `/admin/analytics/book/${p.id}`, back: '/admin/analytics', qs: qs(range), full: true, ranges: A.RANGES });
+});
+
+router.get('/analytics/book/:id/export.csv', (req, res) => {
+  const range = A.parseRange(req.query);
+  const p = db.prepare('SELECT slug FROM products WHERE id = ?').get(Number(req.params.id));
+  if (!p) return res.status(404).end();
+  const rows = A.payments({ range, productId: Number(req.params.id) }, { limit: 100000 });
+  res.attachment(`${p.slug}_payments_${range.from}_${range.toInclusive}.csv`).type('text/csv').send(A.paymentsCsv(rows, { full: true }));
 });
 
 // ---------- Shipments (printed books) ----------

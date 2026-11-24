@@ -9,7 +9,7 @@
     <tbody>
     <% orders.forEach(function(o){ %>
       <tr><td class="mono"><%= o.reference %><div class="muted small"><%= o.created_at.slice(0,10) %></div></td>
-      <td class="small"><%= o.titles %></td><td><%= o.method === 'opay' ? 'OPay' : 'Bank' %></td>
+      <td class="small"><%= o.titles %></td><td><%= o.method === 'opay' ? 'OPay' : o.method === 'manual' ? 'Cash (admin)' : 'Bank' %></td>
       <td class="num"><%= naira(o.total_kobo) %></td><td><span class="status <%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
       <td><a class="btn sm ghost" href="<%= o.status === 'paid' ? '/library' : '/order/' + o.reference %>"><%= o.status === 'paid' ? 'Library' : o.status === 'cancelled' ? 'View' : 'Continue' %></a></td></tr>
     <% }) %>

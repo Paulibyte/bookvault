@@ -1,0 +1,29 @@
+<%
+  const W = 860, H = 230, L = 64, R = 12, T = 14, B = 32;
+  const pw = W - L - R, ph = H - T - B;
+  const max = Math.max.apply(null, series.map(function(x){ return x.gross; })) || 0;
+  // round the axis to a friendly number
+  function nice(v) { if (v <= 0) return 100000; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+  const top = nice(max);
+  const short = function(k){ const n = k / 100; return n >= 1e6 ? '₦' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'm' : n >= 1e3 ? '₦' + (n / 1e3).toFixed(n % 1e3 ? 1 : 0) + 'k' : '₦' + n; };
+  const n = series.length, slot = pw / Math.max(n, 1), bw = Math.max(2, Math.min(34, slot * 0.68));
+  const every = Math.ceil(n / 12);
+%>
+<div class="card">
+  <div class="spread"><h2 style="margin:0">Payments over time</h2>
+    <span class="small muted"><span class="legend-sw" style="background:var(--ink)"></span>Gross sales <% if (series.some(function(x){ return x.royalties; })) { %>&nbsp; <span class="legend-sw" style="background:var(--accent)"></span><%= full ? 'Author royalties' : 'My royalties' %><% } %> · by <%= range.bucket %></span></div>
+  <svg viewBox="0 0 <%= W %> <%= H %>" class="an-chart" role="img" aria-label="Payments over time">
+    <% for (let i = 0; i <= 4; i++) { const y = T + ph - ph * i / 4; %>
+      <line x1="<%= L %>" x2="<%= W - R %>" y1="<%= y %>" y2="<%= y %>" stroke="var(--line)" stroke-width="1"/>
+      <text x="<%= L - 8 %>" y="<%= y + 4 %>" text-anchor="end" class="an-ax"><%= short(top * i / 4) %></text>
+    <% } %>
+    <% series.forEach(function(x, i){ const cx = L + slot * i + slot / 2; const h = top ? ph * x.gross / top : 0; const hr = top ? ph * x.royalties / top : 0; %>
+      <g><title><%= x.label %>: <%= naira(x.gross) %> · <%= x.units %> cop<%= x.units === 1 ? 'y' : 'ies' %><%= x.royalties ? ' · royalties ' + naira(x.royalties) : '' %></title>
+        <rect x="<%= cx - bw / 2 %>" y="<%= T + ph - h %>" width="<%= bw %>" height="<%= Math.max(h, x.gross ? 1.5 : 0) %>" rx="2" fill="var(--ink)" opacity=".88"/>
+        <% if (x.royalties) { %><rect x="<%= cx - bw / 2 + bw * 0.25 %>" y="<%= T + ph - hr %>" width="<%= bw * 0.5 %>" height="<%= hr %>" rx="1.5" fill="var(--accent)"/><% } %>
+        <rect x="<%= cx - slot / 2 %>" y="<%= T %>" width="<%= slot %>" height="<%= ph %>" fill="transparent"/>
+      </g>
+      <% if (i % every === 0) { %><text x="<%= cx %>" y="<%= H - 10 %>" text-anchor="middle" class="an-ax"><%= x.label %></text><% } %>
+    <% }) %>
+  </svg>
+</div>

@@ -42,6 +42,19 @@ Sell PDF textbooks, Word handouts and ZIP packs to students. Every PDF and Word 
   - Minimum payout (default ₦5,000)
   - Turn author sign-ups and reviews on or off
 
+**Payment analytics** (*Admin → 📈 Analytics*, *Author → 📈 Analytics*)
+- Choose the period: last 7, 30 or 90 days, 12 months, this year, all time, or custom dates
+- Headline numbers:
+  - gross sales, with the change from the previous period
+  - store share and author royalties
+  - copies sold, paying buyers and average price
+  - delivery fees
+  - average time to confirm a bank transfer
+- Charts and breakdowns: payments over time, how buyers paid (OPay / bank / cash), busiest weekdays, and printed copies by state
+- **Payments by title**, with a drill-down per book showing every payment for it: date, buyer, method, order, amount, royalty split and downloads
+- **CSV export** of payments for any period or book
+- Authors see only their own titles. For privacy they see buyers as first name + initial, with no email or phone. Admin sees full buyer details and can filter by author.
+
 **Printed books & delivery across Nigeria**
 - Admin and authors can list **printed books** with stock, weight per copy, condition and ship-from location. No file is needed, just a cover photo.
 - Buyers enter a delivery address and state, then pick from three options:

@@ -3,6 +3,7 @@
 <div class="admin">
   <aside class="side">
     <a href="/admin" class="<%= path === '/admin' || path === '/admin/' ? 'active' : '' %>">📊 Dashboard</a>
+    <a href="/admin/analytics" class="<%= path.startsWith('/admin/analytics') ? 'active' : '' %>">📈 Analytics</a>
     <a href="/admin/orders" class="<%= path.startsWith('/admin/orders') ? 'active' : '' %>">🧾 Orders<% if (awaitingCount) { %><span class="pill"><%= awaitingCount %></span><% } %></a>
     <a href="/admin/products" class="<%= path.startsWith('/admin/products') ? 'active' : '' %>">📚 Products<% if (locals.reviewCount) { %><span class="pill"><%= reviewCount %></span><% } %></a>
     <a href="/admin/shipments" class="<%= path.startsWith('/admin/shipments') ? 'active' : '' %>">🚚 Shipments<% if (locals.shipCount) { %><span class="pill"><%= shipCount %></span><% } %></a>

@@ -17,7 +17,7 @@
     <div class="bars-x"><% days.forEach(function(d,i){ %><span><%= i % 2 === 0 ? d.d.slice(8) : '' %></span><% }) %></div>
   </div>
   <div class="card">
-    <h2>Best sellers</h2>
+    <div class="spread"><h2 style="margin:0">Best sellers</h2><a class="small" href="/admin/analytics">📈 Full analytics →</a></div>
     <% if (!top.length) { %><p class="muted">No sales yet.</p><% } %>
     <table><tbody><% top.forEach(function(t){ %><tr><td><%= t.title %></td><td class="num muted"><%= t.n %> sold</td><td class="num"><%= naira(t.v) %></td></tr><% }) %></tbody></table>
   </div>

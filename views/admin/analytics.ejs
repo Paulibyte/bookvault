@@ -1,0 +1,9 @@
+<%- include('_top') %>
+<div class="section-title"><h1 style="margin:0">Payment analytics</h1></div>
+<%- include('../partials/analytics/filters') %>
+<%- include('../partials/analytics/kpis') %>
+<%- include('../partials/analytics/chart') %>
+<%- include('../partials/analytics/breakdown') %>
+<%- include('../partials/analytics/books', { bookBase: '/admin/analytics/book' }) %>
+<%- include('../partials/analytics/payments', { paymentsTitle: 'Latest payments', paymentsLimited: true }) %>
+<%- include('_bottom') %>
