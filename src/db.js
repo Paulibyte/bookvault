@@ -92,7 +92,7 @@ CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
 
 const DEFAULT_SETTINGS = {
   store_name: 'BookVault',
-  store_tagline: 'Textbooks, lecture notes and course files — delivered instantly.',
+  store_tagline: 'Books for every reader — e-books, printed books and software, delivered fast.',
   support_phone: '',
   support_whatsapp: '',
   support_email: '',

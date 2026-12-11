@@ -1,12 +1,12 @@
 // BookVault service worker: app shell + offline books
-const STATIC = 'bv-static-v6';
-const RUNTIME = 'bv-runtime-v6';
+const STATIC = 'bv-static-v7';
+const RUNTIME = 'bv-runtime-v7';
 const BOOKS = 'bv-books';   // personalised PDFs the reader saved for offline use
 const PAGES = 'bv-pages';   // reader pages saved for offline use
 
 const PRECACHE = [
   '/offline',
-  '/css/style.css?v=6', '/css/reader.css?v=6', '/js/app.js?v=6', '/js/reader.mjs?v=6',
+  '/css/style.css?v=7', '/css/reader.css?v=7', '/js/app.js?v=7', '/js/reader.mjs?v=7',
   '/vendor/pdfjs/legacy/build/pdf.min.mjs', '/vendor/pdfjs/legacy/build/pdf.worker.min.mjs',
   '/icons/icon-192.png', '/icons/brand-mark.png', '/favicon.ico',
 ];

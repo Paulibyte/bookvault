@@ -66,6 +66,7 @@ Sell PDF textbooks, Word handouts and ZIP packs to students. Every PDF and Word 
 - **Who ships:** each author ships their own parcels from *Author → To ship*, entering the courier and tracking/waybill number, and keeps the delivery fee. The store ships its own stock from *Admin → Shipments*.
 - **Tracking:** buyers follow each parcel (Preparing → Shipped → Received) on their order page and tap **I've received it** when it arrives.
 - **Royalties on printed books are held** until the buyer confirms receipt, or for 14 days after shipping (adjustable). Authors only get paid for books that were actually sent.
+- **Quantities:** buyers can order several copies of a printed book (up to the stock left, max 50 per order) from the book page or the cart. Delivery is priced on the total weight, and royalties, stock and analytics count every copy.
 - **Stock:** stock goes down on payment. Sold-out books can't be bought and are removed from carts. Cancelling a shipment returns the copy to stock; you refund the buyer manually.
 
 **File rules**

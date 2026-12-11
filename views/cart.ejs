@@ -5,7 +5,7 @@
   <% if (!items.length) { %>
     <div class="card empty"><p>Your cart is empty.</p><a class="btn" href="/">Browse the store</a></div>
   <% } else { %>
-  <% const hasPrint = printItems.length > 0; const hasDigital = items.some(function(p){ return p.format !== 'print'; }); %>
+  <% const copies = items.reduce(function(s, p){ return s + p.qty; }, 0); const hasPrint = printItems.length > 0; const hasDigital = items.some(function(p){ return p.format !== 'print'; }); %>
   <div class="layout-2">
     <div class="stack">
       <div class="card">
@@ -14,7 +14,16 @@
           <%- include('partials/thumb', { p: p }) %>
           <div class="grow"><a href="/book/<%= p.slug %>" style="text-decoration:none;font-weight:600;color:inherit"><%= p.title %></a>
             <div class="muted small"><% if (p.format === 'print') { %>📦 Printed book · ships from <%= stateLabel(p.ship_from_state || settings.store_ship_state) %><% } else { %><%= p.kind === 'software' ? 'Software' : p.file_type.toUpperCase() %> · instant download<% } %><%= p.author ? ' · ' + p.author : '' %></div></div>
-          <div class="price"><%= naira(p.price_kobo) %></div>
+          <% if (p.format === 'print') { %>
+          <form method="post" action="/cart/qty/<%= p.id %>" class="inline qty-form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="small muted" for="q<%= p.id %>">Qty</label>
+            <select id="q<%= p.id %>" name="qty" data-autosubmit aria-label="Quantity">
+              <% for (let n = 1; n <= Math.max(p.max_qty, 1); n++) { %><option value="<%= n %>" <%= n === p.qty ? 'selected' : '' %>><%= n %></option><% } %>
+            </select>
+          </form>
+          <% } %>
+          <div class="price" style="text-align:right;min-width:90px"><%= naira(p.line_kobo) %><% if (p.qty > 1) { %><div class="small muted" style="font-weight:400"><%= p.qty %> × <%= naira(p.price_kobo) %></div><% } %></div>
           <form method="post" action="/cart/remove/<%= p.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm ghost" aria-label="Remove">✕</button></form>
         </div>
         <% }) %>
@@ -53,7 +62,7 @@
 
     <form class="card stack" id="checkout" method="post" action="/checkout" data-once data-subtotal="<%= subtotal %>" style="position:sticky;top:80px">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <div class="spread"><span class="muted">Items</span><span><%= naira(subtotal) %></span></div>
+      <div class="spread"><span class="muted"><%= copies %> item<%= copies === 1 ? '' : 's' %></span><span><%= naira(subtotal) %></span></div>
       <% if (hasPrint) { %><div class="spread"><span class="muted">Delivery</span><span data-ship-fee><%= quote && Object.values(quote.options)[0] ? '—' : 'Choose state' %></span></div><% } %>
       <div class="spread" style="border-top:1px solid var(--line);padding-top:.6rem"><span class="muted">Total</span><span class="price" style="font-size:1.6rem" data-grand-total><%= naira(subtotal) %></span></div>
       <% if (!user) { %>

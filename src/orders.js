@@ -156,7 +156,9 @@ function updateShipment(id, { status, courier, tracking, note }) {
     .run(status || null, courier || null, tracking || null, note || null, status || '', status || '', id);
   if (status === 'cancelled' && sh.status === 'processing') {
     // Put the copies back in stock
-    db.prepare(`UPDATE products SET stock = COALESCE(stock,0) + 1 WHERE id IN (SELECT product_id FROM order_items WHERE shipment_id = ?)`).run(id);
+    for (const r of db.prepare('SELECT product_id, COUNT(*) n FROM order_items WHERE shipment_id = ? GROUP BY product_id').all(id)) {
+      db.prepare('UPDATE products SET stock = COALESCE(stock,0) + ? WHERE id = ?').run(r.n, r.product_id);
+    }
   }
   if (status === 'delivered' && sh.author_id) maybeAutoPayout(sh.author_id);
   return db.prepare('SELECT * FROM shipments WHERE id = ?').get(id);

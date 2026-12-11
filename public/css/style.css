@@ -313,3 +313,7 @@ legend { font-family: var(--serif); font-weight: 600; font-size: 1.08rem; paddin
 .an-week small { color: var(--muted); font-size: .7rem; }
 .an-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .an-bar span { display: block; height: 100%; background: var(--blue); }
+
+/* ---------- v5: quantities ---------- */
+.qty-form { display: inline-flex; align-items: center; gap: .35rem; }
+.qty-form select { width: auto; padding: .35rem .5rem; }

@@ -13,6 +13,12 @@ const { clearDeliveries, buildDelivery } = require('../deliver');
 const opay = require('../opay');
 
 const router = express.Router();
+function countTitles(titles) {
+  const m = new Map();
+  for (const t of titles) m.set(t, (m.get(t) || 0) + 1);
+  return [...m].map(([t, n]) => (n > 1 ? `${t} ×${n}` : t));
+}
+
 router.use(requireAdmin);
 router.use((req, res, next) => {
   res.locals.awaitingCount = db.prepare("SELECT COUNT(*) c FROM orders WHERE status = 'awaiting_confirmation'").get().c;
@@ -567,7 +573,7 @@ router.get('/shipments', (req, res) => {
     WHERE o.status = 'paid' AND ${who} ${status ? 'AND sh.status = ?' : ''}
     ORDER BY CASE sh.status WHEN 'processing' THEN 0 WHEN 'shipped' THEN 1 ELSE 2 END, sh.id DESC LIMIT 300`).all(...(status ? [status] : []));
   const items = db.prepare('SELECT p.title FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.shipment_id = ?');
-  rows.forEach(r => { r.items = items.all(r.id).map(i => i.title); });
+  rows.forEach(r => { r.items = countTitles(items.all(r.id).map(i => i.title)); });
   res.render('admin/shipments', { title: 'Shipments', rows, status: req.query.status || 'processing', who: req.query.who || '', stateLabel: shipping.stateLabel });
 });
 

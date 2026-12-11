@@ -6,12 +6,12 @@
       <h1>Apps &amp; software, ready to install.</h1>
       <p>Engineering tools, utilities and course software — buy once, download any time from your library.</p>
     <% } else { %>
-      <h1>Your course textbooks, delivered in minutes.</h1>
-      <p><%= settings.store_tagline %> Printed copies delivered across Nigeria.</p>
+      <h1>Books for every reader, in one place.</h1>
+      <p>Textbooks, novels, devotionals, children's books, guides and more. E-books arrive in minutes; printed copies are delivered anywhere in Nigeria.</p>
     <% } %>
     <form class="search" action="/" method="get">
       <% if (sw) { %><input type="hidden" name="kind" value="software"><% } %>
-      <input type="search" name="q" value="<%= q %>" placeholder="<%= sw ? 'Search apps and software…' : 'Search by title, author or course…' %>" aria-label="Search">
+      <input type="search" name="q" value="<%= q %>" placeholder="<%= sw ? 'Search apps and software…' : 'Search by title, author or subject…' %>" aria-label="Search">
       <button class="btn accent">Search</button>
     </form>
     <div class="kind-tabs"><a href="/" class="<%= sw ? '' : 'on' %>">📚 Books</a><a href="/?kind=software" class="<%= sw ? 'on' : '' %>">💻 Apps &amp; Software</a></div>

@@ -37,11 +37,21 @@
           <span class="stock-out">Out of stock</span><span class="small muted">Check back soon.</span>
         <% } else if (owned) { %>
           <a class="btn green" href="/library">You own this — go to library</a>
-        <% } else if (inCart) { %>
+        <% } else if (inCart && !print) { %>
           <a class="btn accent" href="/cart">In your cart — checkout</a>
         <% } else { %>
+          <% if (print) { %>
+          <form method="post" action="/cart/add/<%= p.id %>" class="row" style="gap:.5rem">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="qty-form small muted" style="margin:0">Qty
+              <select name="qty" aria-label="Quantity"><% for (let n = 1; n <= Math.min(p.stock, 50); n++) { %><option value="<%= n %>"><%= n %></option><% } %></select></label>
+            <button class="btn accent" name="buy_now" value="1">Buy now</button>
+            <button class="btn ghost">Add to cart</button>
+          </form>
+          <% } else { %>
           <form method="post" action="/cart/add/<%= p.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="buy_now" value="1"><button class="btn accent">Buy now</button></form>
           <form method="post" action="/cart/add/<%= p.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost">Add to cart</button></form>
+          <% } %>
         <% } %>
       </div>
       <% if (print) { %>

@@ -8,6 +8,12 @@ const shipping = require('../shipping');
 const { updateShipment } = require('../orders');
 
 const router = express.Router();
+function countTitles(titles) {
+  const m = new Map();
+  for (const t of titles) m.set(t, (m.get(t) || 0) + 1);
+  return [...m].map(([t, n]) => (n > 1 ? `${t} ×${n}` : t));
+}
+
 
 const applyFields = P.upload.fields([{ name: 'id_file', maxCount: 1 }, { name: 'photo', maxCount: 1 }]);
 const bookFields = P.upload.fields([{ name: 'file', maxCount: 1 }, { name: 'cover', maxCount: 1 }, { name: 'copyright_doc', maxCount: 1 }]);
@@ -301,7 +307,7 @@ function shipmentsFor(where, params) {
     FROM shipments sh JOIN orders o ON o.id = sh.order_id WHERE o.status = 'paid' AND ${where}
     ORDER BY CASE sh.status WHEN 'processing' THEN 0 WHEN 'shipped' THEN 1 ELSE 2 END, sh.id DESC LIMIT 300`).all(...params);
   const items = db.prepare('SELECT oi.shipment_id, p.title FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.shipment_id = ?');
-  rows.forEach(r => { r.items = items.all(r.id).map(i => i.title); });
+  rows.forEach(r => { r.items = countTitles(items.all(r.id).map(i => i.title)); });
   return rows;
 }
 

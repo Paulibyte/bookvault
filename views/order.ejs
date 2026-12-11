@@ -56,7 +56,7 @@
         <div class="shipment">
           <div class="spread"><strong>Parcel <%= i + 1 %><%= o.shipments.length > 1 ? ' of ' + o.shipments.length : '' %> · <%= { doorstep: 'Doorstep delivery', park: 'Bus-park pickup', pickup: 'Collect from seller' }[sh.method] %></strong>
             <span class="status <%= sh.status === 'delivered' ? 'paid' : sh.status === 'cancelled' ? 'cancelled' : 'awaiting_confirmation' %>"><%= { awaiting_payment: 'awaiting payment', processing: 'preparing', shipped: sh.method === 'pickup' ? 'ready for pickup' : 'on the way', delivered: 'delivered', cancelled: 'cancelled' }[sh.status] %></span></div>
-          <div class="small muted"><%= sh.items.map(function(x){ return x.title; }).join(', ') %> · from <%= sh.origin_city ? sh.origin_city + ', ' : '' %><%= sh.origin_state %><%= sh.pen_name ? ' (' + sh.pen_name + ')' : '' %></div>
+          <div class="small muted"><%= (function(){ const m = {}; sh.items.forEach(function(x){ m[x.title] = (m[x.title] || 0) + 1; }); return Object.keys(m).map(function(t){ return m[t] > 1 ? t + ' ×' + m[t] : t; }).join(', '); })() %> · from <%= sh.origin_city ? sh.origin_city + ', ' : '' %><%= sh.origin_state %><%= sh.pen_name ? ' (' + sh.pen_name + ')' : '' %></div>
           <% if (sh.status !== 'cancelled' && sh.status !== 'awaiting_payment') { %>
           <ol class="track"><% steps.forEach(function(st, k){ %><li class="<%= k <= at ? 'done' : '' %>"><%= { processing: 'Preparing', shipped: sh.method === 'pickup' ? 'Ready' : 'Shipped', delivered: 'Received' }[st] %></li><% }) %></ol>
           <% } %>
@@ -73,8 +73,8 @@
     </div>
     <div class="card">
       <h3>Items</h3>
-      <% o.items.forEach(function(it){ %>
-        <div class="line"><%- include('partials/thumb', { p: it }) %><div class="grow small"><strong><%= it.title %></strong></div><div><%= naira(it.price_kobo) %></div></div>
+      <% o.lines.forEach(function(it){ %>
+        <div class="line"><%- include('partials/thumb', { p: it }) %><div class="grow small"><strong><%= it.title %></strong><% if (it.qty > 1) { %><div class="muted"><%= it.qty %> × <%= naira(it.price_kobo) %></div><% } %></div><div><%= naira(it.line_kobo) %></div></div>
       <% }) %>
       <% if (o.shipping_kobo) { %><div class="spread small" style="margin-top:.6rem"><span class="muted">Delivery</span><span><%= naira(o.shipping_kobo) %></span></div><% } %>
       <div class="spread" style="margin-top:.8rem"><strong>Total</strong><span class="price"><%= naira(o.total_kobo) %></span></div>

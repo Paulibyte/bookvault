@@ -22,12 +22,30 @@ const proofUpload = multer({
   fileFilter: (req, file, cb) => cb(null, /\.(jpe?g|png|webp|pdf)$/i.test(file.originalname)),
 });
 
+const MAX_QTY = 50;
+// Copies of a printed book that can be bought in one order
+function maxQty(p) { return p.format === 'print' ? Math.max(0, Math.min(Number(p.stock) || 0, MAX_QTY)) : 1; }
+
 function cartProducts(req) {
   const ids = (req.session.cart || []).filter(Number.isInteger);
   if (!ids.length) return [];
-  return db.prepare(`SELECT p.*, COALESCE(p.ship_from_state, a.ship_state) AS ship_from_state, COALESCE(p.ship_from_city, a.ship_city) AS ship_from_city
+  const qty = req.session.cartQty || {};
+  const rows = db.prepare(`SELECT p.*, COALESCE(p.ship_from_state, a.ship_state) AS ship_from_state, COALESCE(p.ship_from_city, a.ship_city) AS ship_from_city
     FROM products p LEFT JOIN authors a ON a.id = p.author_id
     WHERE p.is_active = 1 AND p.status = 'published' AND p.id IN (${ids.map(() => '?').join(',')})`).all(...ids);
+  for (const p of rows) {
+    p.max_qty = maxQty(p);
+    p.qty = p.format === 'print' ? Math.min(Math.max(parseInt(qty[p.id], 10) || 1, 1), Math.max(p.max_qty, 1)) : 1;
+    p.line_kobo = p.price_kobo * p.qty;
+  }
+  return rows;
+}
+
+// One entry per physical copy (used for delivery weight and for creating order lines)
+function expandCopies(items) {
+  const out = [];
+  for (const p of items) for (let i = 0; i < (p.qty || 1); i++) out.push(p);
+  return out;
 }
 
 function savedAddress(user) {
@@ -51,8 +69,10 @@ router.get('/cart', (req, res) => {
     items = items.filter(p => !sold.includes(p));
   }
   req.session.cart = items.map(p => p.id);
-  const subtotal = items.reduce((s, p) => s + p.price_kobo, 0);
-  const printItems = items.filter(p => p.format === 'print');
+  const capped = items.filter(p => p.format === 'print' && (parseInt((req.session.cartQty || {})[p.id], 10) || 1) > p.qty);
+  if (capped.length) flash(req, 'info', capped.map(p => `Only ${p.qty} cop${p.qty === 1 ? 'y' : 'ies'} of "${p.title}" left — quantity adjusted.`).join(' '));
+  const subtotal = items.reduce((s, p) => s + p.line_kobo, 0);
+  const printItems = expandCopies(items.filter(p => p.format === 'print'));
   const settings = getSettings();
   const shipOn = settings.shipping_enabled === '1';
   const addr = req.user ? { ...savedAddress(req.user), ...(req.session.shipForm || {}) } : {};
@@ -66,7 +86,7 @@ router.get('/cart', (req, res) => {
 // Live delivery prices for the printed books in the cart
 router.get('/cart/quote', (req, res) => {
   const state = shipping.STATES.includes(req.query.state) ? req.query.state : null;
-  const printItems = cartProducts(req).filter(p => p.format === 'print');
+  const printItems = expandCopies(cartProducts(req).filter(p => p.format === 'print'));
   if (!state || !printItems.length) return res.json({ options: {} });
   const q = shipping.quote(printItems, state);
   res.json({ parcels: q.parcels.length, options: q.options });
@@ -79,12 +99,27 @@ router.post('/cart/add/:id', (req, res) => {
   if (p.format === 'print' && !(p.stock > 0)) { flash(req, 'error', `"${p.title}" is out of stock.`); return res.redirect(`/book/${p.slug}`); }
   req.session.cart = req.session.cart || [];
   if (!req.session.cart.includes(id)) req.session.cart.push(id);
+  if (p.format === 'print' && req.body.qty) {
+    req.session.cartQty = req.session.cartQty || {};
+    req.session.cartQty[id] = Math.min(Math.max(parseInt(req.body.qty, 10) || 1, 1), maxQty(p) || 1);
+  }
   if (req.body.buy_now) return res.redirect('/cart');
   flash(req, 'success', `"${p.title}" added to cart.`);
   res.redirect(req.get('referer') && req.get('referer').includes(req.get('host')) ? req.get('referer') : '/cart');
 });
 
+router.post('/cart/qty/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const p = db.prepare("SELECT id, format, stock FROM products WHERE id = ?").get(id);
+  if (p && p.format === 'print' && (req.session.cart || []).includes(id)) {
+    req.session.cartQty = req.session.cartQty || {};
+    req.session.cartQty[id] = Math.min(Math.max(parseInt(req.body.qty, 10) || 1, 1), maxQty(p) || 1);
+  }
+  res.redirect('/cart');
+});
+
 router.post('/cart/remove/:id', (req, res) => {
+  if (req.session.cartQty) delete req.session.cartQty[Number(req.params.id)];
   req.session.cart = (req.session.cart || []).filter(x => x !== Number(req.params.id));
   res.redirect('/cart');
 });
@@ -105,10 +140,13 @@ router.post('/checkout', requireLogin, (req, res, next) => {
   const owned = ownedProductIds(req.user.id, { includePrint: false });
   const items = cartProducts(req).filter(p => !owned.has(p.id));
   if (!items.length) { flash(req, 'error', 'Your cart is empty.'); return res.redirect('/cart'); }
-  const subtotal = items.reduce((s, p) => s + p.price_kobo, 0);
+  const subtotal = items.reduce((s, p) => s + p.line_kobo, 0);
 
   // ----- Printed books: address, delivery method, stock -----
-  const printItems = items.filter(p => p.format === 'print');
+  const printTitles = items.filter(p => p.format === 'print');
+  const short = printTitles.filter(p => p.qty > (Number(p.stock) || 0) && p.stock > 0);
+  if (short.length) { flash(req, 'error', short.map(p => `Only ${p.stock} cop${p.stock === 1 ? 'y' : 'ies'} of "${p.title}" left.`).join(' ')); return res.redirect('/cart'); }
+  const printItems = expandCopies(printTitles);
   let ship = null, q = null;
   if (printItems.length) {
     if (settings.shipping_enabled !== '1') { flash(req, 'error', 'Delivery of printed books is paused right now.'); return res.redirect('/cart'); }
@@ -153,10 +191,12 @@ router.post('/checkout', requireLogin, (req, res, next) => {
       }
     }
     const ins = db.prepare('INSERT INTO order_items (order_id, product_id, price_kobo, shipment_id) VALUES (?, ?, ?, ?)');
-    for (const p of items) ins.run(oid, p.id, p.price_kobo, shipmentOf.get(p.id) || null);
+    // one line per copy, so stock, royalties and analytics count every copy
+    for (const p of expandCopies(items)) ins.run(oid, p.id, p.price_kobo, shipmentOf.get(p.id) || null);
     return oid;
   })();
   req.session.cart = [];
+  delete req.session.cartQty;
   delete req.session.shipForm;
 
   // Free digital items: unlock immediately
@@ -181,6 +221,14 @@ function loadOrder(req, res) {
   o.shipments = db.prepare(`SELECT sh.*, a.pen_name, a.phone AS seller_phone, a.pickup_address AS seller_pickup FROM shipments sh
     LEFT JOIN authors a ON a.id = sh.author_id WHERE sh.order_id = ? ORDER BY sh.id`).all(o.id);
   o.shipments.forEach(sh => { sh.items = o.items.filter(i => i.shipment_id === sh.id); });
+  // group copies of the same book into one line with a quantity
+  const lines = new Map();
+  for (const it of o.items) {
+    const k = it.product_id;
+    if (!lines.has(k)) lines.set(k, { ...it, qty: 0, line_kobo: 0 });
+    const l = lines.get(k); l.qty++; l.line_kobo += it.price_kobo;
+  }
+  o.lines = [...lines.values()];
   return o;
 }
 
